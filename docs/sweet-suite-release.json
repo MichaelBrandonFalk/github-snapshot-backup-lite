@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "appId": "github-snapshot-backup-lite",
+  "name": "GitHub Snapshot Backup Lite",
+  "downloads": [
+    {
+      "version": "1.5.2",
+      "os": "linux",
+      "arch": "x64",
+      "format": "deb",
+      "url": "https://github.com/MichaelBrandonFalk/github-snapshot-backup-lite/releases/download/v1.5.2/GithubSnapshot_V1.5.2_LinuxMint_amd64.deb",
+      "sha256": "68e2bf54d8e42bbb5af0ac2730436dceaff231117c8cfe0d265a0f7762ce42ee"
+    },
+    {
+      "version": "1.5.3",
+      "os": "macos",
+      "arch": "arm64",
+      "format": "zip",
+      "url": "https://github.com/MichaelBrandonFalk/github-snapshot-backup-lite/releases/download/v1.5.3/GithubSnapshot_V1.5.3_macOS.zip",
+      "sha256": "ac1a71b2c6a830ecddc562a63a265cb5f376fdf2efb16682cb5c367c5d644816"
+    },
+    {
+      "version": "1.5.3",
+      "os": "windows",
+      "arch": "x64",
+      "format": "zip",
+      "url": "https://github.com/MichaelBrandonFalk/github-snapshot-backup-lite/releases/download/v1.5.3/GithubSnapshot_V1.5.3_Windows_x64.zip",
+      "sha256": "5608966ca0fb88caa3602a84098bfe9c14380427106e75df4993223784cf452f"
+    }
+  ]
+}
