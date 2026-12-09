@@ -1,8 +1,10 @@
 import copy
 import json
+import io
 from pathlib import Path
 import plistlib
 import struct
+import tarfile
 import sys
 import zipfile
 
@@ -11,7 +13,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from release_metadata import APP_ID, DISPLAY_NAME, MAC_BUNDLE_ID
 from sweet_suite_manifest import DOWNLOAD_ROOT, FORMATS, latest_assets, validate_manifest
-from verify_release import inspect_package
+from verify_release import inspect_package, tar_member
 
 
 def asset(version, suffix):
@@ -60,6 +62,16 @@ def test_manifest_rejects_duplicate_records():
 def test_missing_platform_stops_catalog_generation():
     with pytest.raises(ValueError, match="partial catalog"):
         latest_assets([release("1.5.3", ["_macOS.zip"])])
+
+
+def test_compressed_deb_control_stream():
+    stream = io.BytesIO()
+    content = b"Package: github-snapshot-backup\nVersion: 1.5.2\n"
+    with tarfile.open(fileobj=stream, mode="w:gz") as archive:
+        member = tarfile.TarInfo("./control")
+        member.size = len(content)
+        archive.addfile(member, io.BytesIO(content))
+    assert tar_member(stream.getvalue(), "./control") == content
 
 
 @pytest.mark.parametrize("reported_version,arch,valid", [("1.5.3", "arm64", True), ("0.0.0", "arm64", False), ("1.5.3", "x64", False)])

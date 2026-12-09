@@ -23,6 +23,7 @@ permissions:
 
 jobs:
   build:
+    if: ${{ inputs.runners != '[]' }}
     strategy:
       fail-fast: false
       matrix:

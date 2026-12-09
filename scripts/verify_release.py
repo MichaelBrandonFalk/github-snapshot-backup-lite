@@ -41,7 +41,15 @@ def macho_arch(data: bytes) -> str:
 
 
 def tar_member(archive: bytes, member: str) -> bytes:
-    return subprocess.run(["tar", "-xOf", "-", member], input=archive, capture_output=True, check=True).stdout
+    # GNU tar cannot infer compression from a pipe, unlike macOS bsdtar.
+    compression = []
+    for magic, flag in [(b"\x28\xb5\x2f\xfd", "--zstd"), (b"\xfd7zXZ", "-J"), (b"\x1f\x8b", "-z"), (b"BZh", "-j")]:
+        if archive.startswith(magic):
+            compression = [flag]
+            break
+    result = subprocess.run(["tar", *compression, "-xOf", "-", member], input=archive, capture_output=True)
+    require(result.returncode == 0, "Unable to read DEB archive: " + result.stderr.decode(errors="replace"))
+    return result.stdout
 
 
 def inspect_package(path: Path, version: str, os_name: str, arch: str) -> dict:
