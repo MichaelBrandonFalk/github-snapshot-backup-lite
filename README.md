@@ -1,6 +1,6 @@
-# GithubSnapshot V1.5.2
+# GithubSnapshot V1.5.3
 
-GithubSnapshot V1.5.2 is a desktop utility for macOS, Windows, and Linux Mint that keeps weekly point-in-time ZIP snapshots of repositories owned by the authenticated GitHub account.
+GithubSnapshot V1.5.3 is a desktop utility for macOS, Windows, and Linux Mint that keeps weekly point-in-time ZIP snapshots of repositories owned by the authenticated GitHub account.
 
 It is intentionally not a full GitHub archive. It backs up the current files from `main`, or the repository default branch when `main` does not exist. It does not preserve issues, pull requests, Actions history, every branch, tags, or full Git history.
 
@@ -8,9 +8,9 @@ The [download page](https://michaelbrandonfalk.github.io/github-snapshot-backup-
 
 ## Downloads And Installation
 
-- [Windows 10/11 x64 ZIP](https://github.com/MichaelBrandonFalk/github-snapshot-backup-lite/releases/download/v1.5.2/GithubSnapshot_V1.5.2_Windows_x64.zip): extract the entire ZIP to a permanent folder, then open `GithubSnapshot_V1.5.2.exe`. Use Install Required Tools for Git, GitHub CLI, and rclone through winget. If winget is missing, install Microsoft's App Installer. Reopen the app after tools are installed.
+- [Windows 10/11 x64 ZIP](https://github.com/MichaelBrandonFalk/github-snapshot-backup-lite/releases/download/v1.5.3/GithubSnapshot_V1.5.3_Windows_x64.zip): extract the entire ZIP to a permanent folder, then open `GithubSnapshot_V1.5.3.exe`. Use Install Required Tools for Git, GitHub CLI, and rclone through winget. If winget is missing, install Microsoft's App Installer. Reopen the app after tools are installed.
 - [Linux Mint 21/22 amd64 installer](https://github.com/MichaelBrandonFalk/github-snapshot-backup-lite/releases/download/v1.5.2/GithubSnapshot_V1.5.2_LinuxMint_amd64.deb): open with Package Installer, or run `sudo apt install ./GithubSnapshot_V1.5.2_LinuxMint_amd64.deb`. Dependencies are installed through apt. Launch from the applications menu.
-- [macOS Apple Silicon ZIP](https://github.com/MichaelBrandonFalk/github-snapshot-backup-lite/releases/download/v1.5.2/GithubSnapshot_V1.5.2_macOS.zip): extract and move the app to Applications. Use the setup buttons if prompted.
+- [macOS Apple Silicon ZIP](https://github.com/MichaelBrandonFalk/github-snapshot-backup-lite/releases/download/v1.5.3/GithubSnapshot_V1.5.3_macOS.zip): extract and move the app to Applications. Use the setup buttons if prompted.
 
 Windows builds are unsigned; macOS builds are not notarized. Linux Mint builds target x86-64 Mint 21 and 22 (Ubuntu 22.04/24.04 bases), not ARM devices or LMDE. Windows and Linux packages are built on native GitHub Actions runners and checked for GUI startup. A full Mint desktop backup and Google OAuth flow still require a real signed-in user session.
 
@@ -108,8 +108,8 @@ The summary text lists failed repositories and the recorded error for each one.
 The build creates:
 
 ```text
-dist/GithubSnapshot_V1.5.2.app
-downloads/GithubSnapshot_V1.5.2_macOS.zip
+dist/GithubSnapshot_V1.5.3.app
+downloads/GithubSnapshot_V1.5.3_macOS.zip
 ```
 
 ## Build Windows And Linux Mint Packages
@@ -135,7 +135,7 @@ The saved schedule uses a macOS LaunchAgent, a Windows Task Scheduler task named
 The LaunchAgent runs:
 
 ```text
-GithubSnapshot_V1.5.2.app/Contents/MacOS/GithubSnapshot_V1.5.2 --headless-backup
+GithubSnapshot_V1.5.3.app/Contents/MacOS/GithubSnapshot_V1.5.3 --headless-backup
 ```
 
 After upgrading or moving the app, open the new version and save settings to update the scheduled executable. Settings and logs live in the user's macOS Library, Windows AppData, or Linux XDG directories.
@@ -156,3 +156,9 @@ git push -u origin main
 ## Versioning
 
 Each released edit should update `src/github_snapshot_backup/__init__.py`, rebuild the app ZIP, tag the commit, and publish the ZIP on GitHub Releases.
+
+## Sweet Suite Integration
+
+Sweet Suite app ID: `github-snapshot-backup-lite`. The public [release manifest](https://michaelbrandonfalk.github.io/github-snapshot-backup-lite/sweet-suite-release.json) lists each platform's verified version, architecture, direct installer URL, and exact-file SHA-256. macOS and Windows are at 1.5.3; Linux Mint retains the unchanged 1.5.2 DEB because its installed version metadata was already correct.
+
+See [package identities, legacy aliases, portable layouts, and release instructions](docs/sweet-suite-integration.md). The version in `__init__.py` is now the single source for all new package metadata. The manifest workflow runs after publication and validates the actual public files before updating the catalog.

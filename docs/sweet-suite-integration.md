@@ -62,3 +62,13 @@ The existing Linux 1.5.2 DEB already has correct OS package metadata and is reus
 7. It commits only the manifest and requests the existing GitHub Pages build. Platforms may have different versions, and unchanged installers retain their existing release URLs and bytes.
 
 The Windows portable app is not discoverable through uninstall registry metadata. macOS before this integration cannot supply a trustworthy installed version from its plist. No Sweet Suite installation, catalog-reader code, background updater, or backup behavior change is included here.
+
+## Verified Builds (2026-12-09)
+
+- macOS 1.5.3 arm64 ZIP: final archived plist, stable bundle ID, both version fields, sidecar, Mach-O architecture, SHA-256, ad-hoc signature verification, and packaged GUI startup smoke check on the local Apple Silicon Mac.
+- Windows 1.5.3 x64 portable ZIP: native Windows Server 2022 runner; 39 tests passed, including Windows command quoting and task registration. Native FileVersionInfo ProductVersion/FileVersion/ProductName, packaged GUI startup, PE machine type, numeric version resources, sidecar, and final ZIP checksum passed. The downloaded ZIP was also inspected locally with pefile.
+- Linux 1.5.2 amd64 DEB: unchanged public artifact installed on Ubuntu 22.04, the Mint 21 base. Package ID/version from dpkg-query, ELF architecture, desktop entry, checksum, and installed GUI startup passed. No new Linux artifact was built. A Mint desktop VM was not used.
+- Local packaging/manifest regression suite after the GNU tar compatibility fix: 38 passed, two Windows-only tests skipped locally.
+- The release-triggered Sweet Suite manifest workflow successfully downloaded all three installers publicly without authentication, inspected metadata, verified GitHub asset digests against computed SHA-256, validated the JSON, committed it, and requested the existing Pages build.
+
+The pre-integration 1.5.2 Mac and Windows ZIPs remain published unchanged; their original GitHub SHA-256 digests were rechecked after the 1.5.3 release. Their missing/placeholder metadata is reported above rather than rewritten in place.
