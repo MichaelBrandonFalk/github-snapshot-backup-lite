@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 )
 
 from .backup import BackupRunner, is_backup_overdue, next_due_description
+from . import __version__
 from .config import AppConfig, logs_dir
 from .google_drive import configure_remote_command, remote_exists
 from .github import command_path, github_username, has_command, list_repositories
@@ -51,7 +52,7 @@ class MainWindow(QMainWindow):
         self.cancel_requested = False
         self.preflight_prompted = False
         self.drive_warning_shown = False
-        self.setWindowTitle("GithubSnapshot V1.5.2")
+        self.setWindowTitle(f"GithubSnapshot V{__version__.removesuffix('.0')}")
         self.resize(640, 760)
         self._build_ui()
         self._connect_signals()
@@ -61,7 +62,7 @@ class MainWindow(QMainWindow):
     def _build_ui(self) -> None:
         root = QWidget()
         layout = QVBoxLayout(root)
-        title = QLabel("GithubSnapshot V1.5.2")
+        title = QLabel(self.windowTitle())
         title.setStyleSheet("font-size: 24px; font-weight: 700;")
         layout.addWidget(title)
 

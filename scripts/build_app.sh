@@ -26,13 +26,17 @@ APP_NAME="GithubSnapshot_${APP_VERSION}"
 "$PYTHON" -m PyInstaller \
   --name "$APP_NAME" \
   --windowed \
+  --osx-bundle-identifier GithubSnapshot_V1.5.2 \
   --clean \
   --noconfirm \
   --paths src \
   --hidden-import github_snapshot_backup.gui \
   scripts/pyinstaller_entry.py
 
+"$PYTHON" scripts/release_metadata.py finalize-macos
+
 mkdir -p downloads
 ZIP_NAME="${APP_NAME}_macOS.zip"
 ditto -c -k --sequesterRsrc --keepParent "dist/${APP_NAME}.app" "downloads/${ZIP_NAME}"
+"$PYTHON" scripts/verify_release.py "downloads/${ZIP_NAME}" --version "$VERSION" --os macos --arch arm64
 echo "Created downloads/${ZIP_NAME}"

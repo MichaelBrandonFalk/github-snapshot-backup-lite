@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "github-snapshot-backup-lite"
-version = "1.5.2"
+dynamic = ["version"]
 description = "Desktop utility for weekly GitHub repository snapshot backups on macOS, Windows, and Linux."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-build = ["pyinstaller>=6.0"]
+build = ["pyinstaller>=6.0", "pefile>=2023.2.7"]
 test = ["pytest>=8.0", "tzdata"]
 
 [project.scripts]
@@ -21,3 +21,6 @@ github-snapshot-backup = "github_snapshot_backup.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.dynamic]
+version = {attr = "github_snapshot_backup.__version__"}

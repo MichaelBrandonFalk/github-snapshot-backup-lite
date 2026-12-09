@@ -21,7 +21,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='GithubSnapshot_V1.5.2',
+    name='GithubSnapshot_V1.5.3',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -40,11 +40,11 @@ coll = COLLECT(
     strip=False,
     upx=True,
     upx_exclude=[],
-    name='GithubSnapshot_V1.5.2',
+    name='GithubSnapshot_V1.5.3',
 )
 app = BUNDLE(
     coll,
-    name='GithubSnapshot_V1.5.2.app',
+    name='GithubSnapshot_V1.5.3.app',
     icon=None,
-    bundle_identifier=None,
+    bundle_identifier='GithubSnapshot_V1.5.2',
 )

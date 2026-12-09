@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 sys.path.insert(0, str(ROOT / "src"))
 from github_snapshot_backup import __version__
+from release_metadata import DEB_PACKAGE, windows_version_file, write_sidecar
 
 NAME = "GithubSnapshot_V" + __version__.removesuffix(".0")
 OUT = ROOT / "downloads"
@@ -22,12 +23,14 @@ def main() -> None:
         raise SystemExit("Use scripts/build_app.sh for macOS.")
     if platform.machine().lower() not in {"x86_64", "amd64"}:
         raise SystemExit("This distribution targets x64 computers.")
+    version_args = ["--version-file", str(windows_version_file())] if sys.platform == "win32" else []
     subprocess.run([
         sys.executable, "-m", "PyInstaller", "--name", NAME, "--windowed",
         "--clean", "--noconfirm", "--paths", "src", "--hidden-import",
-        "github_snapshot_backup.gui", "scripts/pyinstaller_entry.py",
+        "github_snapshot_backup.gui", *version_args, "scripts/pyinstaller_entry.py",
     ], check=True)
     bundle = ROOT / "dist" / NAME
+    write_sidecar(bundle)
     OUT.mkdir(exist_ok=True)
     if sys.platform == "win32":
         (bundle / "START_HERE.txt").write_text(
@@ -47,7 +50,7 @@ def main() -> None:
         control = package / "DEBIAN"
         control.mkdir()
         (control / "control").write_text(
-            f"Package: github-snapshot-backup\nVersion: {__version__}\nArchitecture: amd64\n"
+            f"Package: {DEB_PACKAGE}\nVersion: {__version__}\nArchitecture: amd64\n"
             "Maintainer: MichaelBrandonFalk <noreply@github.com>\nSection: utils\nPriority: optional\n"
             "Depends: git, gh, git-lfs, rclone, xterm, libgl1, libegl1, libopengl0, libdbus-1-3, "
             "libxcb-cursor0, libxkbcommon-x11-0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, "

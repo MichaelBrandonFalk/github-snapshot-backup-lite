@@ -8,6 +8,15 @@ on:
       tag:
         description: Existing draft release tag to upload to
         required: true
+      source_ref:
+        description: Source commit (defaults to the release tag)
+        required: false
+      runners:
+        description: JSON list of native build runners
+        default: '["windows-2022","ubuntu-22.04"]'
+      reuse_linux_tag:
+        description: Optional published Linux release to install and verify without rebuilding
+        required: false
 
 permissions:
   contents: write
@@ -17,14 +26,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2022, ubuntu-22.04]
+        os: ${{ fromJSON(inputs.runners || '["windows-2022","ubuntu-22.04"]') }}
     runs-on: ${{ matrix.os }}
     env:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ inputs.source_ref || env.RELEASE_TAG }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -35,6 +44,13 @@ jobs:
           sudo apt-get install -y libegl1 libopengl0 libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xinerama0 libxcb-xkb1 libxcb-shape0 xvfb
       - name: Install build dependencies
         run: python -m pip install '.[build,test]' 'PySide6==6.7.3'
+      - name: Require matching version and an unpublished release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -c "import os; from github_snapshot_backup import __version__; assert os.environ['RELEASE_TAG'] == 'v' + __version__"
+          test "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" = true
       - name: Tests
         env:
           QT_QPA_PLATFORM: offscreen
@@ -43,7 +59,8 @@ jobs:
         run: python scripts/build_desktop.py
       - name: Read versioned executable name
         shell: bash
-        run: python -c "from github_snapshot_backup import __version__; print('APP_NAME=GithubSnapshot_V' + __version__.removesuffix('.0'))" >> "$GITHUB_ENV"
+        run: |
+          python -c "from github_snapshot_backup import __version__; print('APP_NAME=GithubSnapshot_V' + __version__.removesuffix('.0')); print('RELEASE_VERSION=' + __version__)" >> "$GITHUB_ENV"
       - name: Linux packaged GUI and CLI smoke checks
         if: runner.os == 'Linux'
         env:
@@ -53,18 +70,47 @@ jobs:
           "dist/$APP_NAME/$APP_NAME" --help
           xvfb-run -a "dist/$APP_NAME/$APP_NAME" --smoke-test
           sudo apt-get install -y ./downloads/*.deb
+          test "$(dpkg-query -W -f='${Version}' github-snapshot-backup)" = "$RELEASE_VERSION"
           xvfb-run -a "/opt/$APP_NAME/$APP_NAME" --smoke-test
+          python scripts/verify_release.py downloads/*.deb --version "$RELEASE_VERSION" --os linux --arch x64
       - name: Windows packaged GUI smoke check
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $app = Resolve-Path "dist/$env:APP_NAME/$env:APP_NAME.exe"
+          $version = (Get-Item $app).VersionInfo
+          if ($version.ProductVersion -ne $env:RELEASE_VERSION -or $version.FileVersion -ne $env:RELEASE_VERSION) { throw 'Incorrect executable version metadata' }
+          if ($version.ProductName -ne 'GitHub Snapshot Backup Lite') { throw 'Incorrect executable product identity' }
           $process = Start-Process -FilePath $app -ArgumentList '--smoke-test' -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Packaged GUI smoke check failed: $($process.ExitCode)" }
+          python scripts/verify_release.py "downloads/$env:APP_NAME`_Windows_x64.zip" --version $env:RELEASE_VERSION --os windows --arch x64
       - name: Publish native assets and checksums
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python scripts/checksums.py
-          gh release upload "$RELEASE_TAG" downloads/* --clobber
+          test "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" = true
+          gh release upload "$RELEASE_TAG" downloads/*
+
+  verify-existing-linux:
+    if: ${{ inputs.reuse_linux_tag != '' }}
+    runs-on: ubuntu-22.04
+    env:
+      LINUX_TAG: ${{ inputs.reuse_linux_tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref || inputs.tag }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download and verify the unchanged public DEB
+        run: |
+          gh release download "$LINUX_TAG" --pattern '*LinuxMint_amd64.deb' --dir downloads
+          python scripts/verify_release.py downloads/*.deb --version "${LINUX_TAG#v}" --os linux --arch x64
+          sudo apt-get update
+          sudo apt-get install -y xvfb ./downloads/*.deb
+          test "$(dpkg-query -W -f='${Version}' github-snapshot-backup)" = "${LINUX_TAG#v}"
+          xvfb-run -a "/opt/GithubSnapshot_V${LINUX_TAG#v}/GithubSnapshot_V${LINUX_TAG#v}" --smoke-test
